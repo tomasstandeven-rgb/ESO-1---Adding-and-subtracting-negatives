@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Negative Numbers Sprint</title>
+<meta name="claude:search" content="A timed practice game for adding and subtracting negative numbers. Students tap the two signs that sit next to each other, say whether they make plus or minus, see the sum rewritten, then type the answer on a keypad. It has a guided mode, a test mode with no steps like a 3-minute paper test, free practice, and a maker for printable A4 PDFs with two tests per sheet and answer sheets, plus a score and a list of mistakes at the end. Clean white page with red marker-pen circles, like a marked answer sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, fast classroom drill — clear, calm, encouraging
+   IDEA: the teacher's marked answer sheet: red pen circles the double sign, writes the new sign above
+   PICTURE: the big sum itself, circled in red as the student works
+   COLOUR and TYPE: white paper, black ink, red marking pen, blue for buttons; Atkinson Hyperlegible
+   LAYOUT: one column: stats, the sum, the prompt, then sign buttons or keypad */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#121212,#eef0f4);--mute:light-dark(#5b6270,#a3aab8);--red:light-dark(#d62828,#ff6b6b);--blue:light-dark(#1d4e89,#7fb0ee);--blueink:light-dark(#fff,#0c1a2c);--paper:light-dark(#f3f5f8,#1d2129);--line:light-dark(#d8dde5,#343a46);--good:light-dark(#1a7f4b,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.rule{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 22px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.rule h2{grid-column:1/-1;font-size:18px;margin:0 0 4px}
+.rule .big{font-size:26px;font-weight:700;white-space:nowrap}
+.rule .big b{color:var(--red)}
+.ex{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:16px;margin-top:6px}
+.ex span{white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.mode{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;min-height:44px}
+.mode b{display:block;font-size:19px}
+.mode span{display:block;color:var(--mute);font-size:15px;line-height:1.35;margin-top:4px}
+.mode small{display:inline-block;margin-top:8px;font-size:13px;color:var(--blue);font-weight:700}
+.mode[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.times{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:22px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--blueink)}
+.go{display:block;width:100%;border:0;border-radius:16px;background:var(--blue);color:var(--blueink);font-size:22px;font-weight:700;padding:16px;min-height:56px}
+.bests{color:var(--mute);font-size:15px;margin-top:12px;text-align:center}
+.print{border:2px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin-bottom:12px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.plab{color:var(--mute);min-width:8.5em}
+.pnote{color:var(--mute);font-size:15px;margin:0 0 14px}
+.prow .pnote{margin:0}
+select{font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ck input{width:22px;height:22px;accent-color:var(--blue)}
+.pstat{margin:12px 0 0;text-align:center;font-weight:700;min-height:1.5em}
+@media(max-width:600px){.modes{grid-template-columns:1fr}.plab{min-width:0;width:100%}}
+</style>
+<section id="start">
+  <h1>Negative Numbers Sprint</h1>
+  <p class="sub">Circle the double sign, decide the new sign, then work it out. How many can you do?</p>
+  <div class="rule">
+    <h2>Two signs next to each other</h2>
+    <div class="big">Same signs <b>→ +</b></div><div class="big">Different signs <b>→ −</b></div>
+    <div class="ex"><span>− (− &nbsp;makes&nbsp; +</span><span>+ (+ &nbsp;makes&nbsp; +</span><span>− (+ &nbsp;makes&nbsp; −</span><span>+ (− &nbsp;makes&nbsp; −</span></div>
+  </div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button class="mode" data-mode="guided" aria-pressed="true"><b>Circle &amp; convert</b><span>Circle the double sign, pick + or −, then answer.</span><small>Best: 4 minutes</small></button>
+    <button class="mode" data-mode="test" aria-pressed="false"><b>Test mode</b><span>Just the answers, like the real test. No help.</span><small>Best: 3 minutes</small></button>
+    <button class="mode" data-mode="practice" aria-pressed="false"><b>Free practice</b><span>Guided steps, no timer. Take your time.</span><small>No timer</small></button>
+    <button class="mode" data-mode="print" aria-pressed="false"><b>Make a test to print</b><span>Make a PDF: two tests on one A4 sheet. Cut it in half.</span><small>With answer sheets</small></button>
+  </div>
+  <div class="print hide" id="printBox">
+    <div class="prow"><span class="plab">Two halves:</span>
+      <button class="chip" data-same="0" aria-pressed="true">Two different tests</button>
+      <button class="chip" data-same="1" aria-pressed="false">Same test twice</button></div>
+    <div class="prow"><span class="plab">Time on sheet:</span>
+      <button class="chip" data-mins="3" aria-pressed="true">3 minutes</button>
+      <button class="chip" data-mins="4" aria-pressed="false">4 minutes</button></div>
+    <div class="prow"><label class="plab" for="sheets">A4 sheets:</label>
+      <select id="sheets"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><span class="pnote" id="pnote">= 2 tests</span></div>
+    <div class="prow"><label class="ck"><input type="checkbox" id="ansCk" checked> Add answer sheets (signs circled in red)</label></div>
+    <p class="pnote">Each test has 45 new random questions. Print the PDF landscape at 100%.</p>
+    <button class="go" id="pdfBtn">Make PDF</button>
+    <p class="pstat" id="pstat" role="status"></p>
+  </div>
+  <div class="times" id="times" role="group" aria-label="Time">
+    <span style="color:var(--mute);margin-right:4px">Time:</span>
+    <button class="chip" data-t="120" aria-pressed="false">2 min</button>
+    <button class="chip" data-t="180" aria-pressed="false">3 min</button>
+    <button class="chip" data-t="240" aria-pressed="true">4 min</button>
+    <button class="chip" data-t="300" aria-pressed="false">5 min</button>
+  </div>
+  <button class="go" id="goBtn">Start</button>
+  <p class="bests" id="bests"></p>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--paper);border-radius:12px;padding:6px 14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{font-weight:400;color:var(--mute);margin-right:6px}
+#tmr.low{color:var(--red)}
+.quit{margin-left:auto;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 14px;min-height:44px}
+.card{border:2px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,30px) clamp(12px,3vw,26px) 22px;text-align:center}
+.orig{min-height:2.1em;font-size:clamp(22px,4.6vw,30px);color:var(--mute);padding-top:.5em}
+.expr{font-size:clamp(40px,10vw,74px);font-weight:700;line-height:1.2;padding-top:.45em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pair{position:relative;display:inline-block;padding:0 .14em;border:.06em solid transparent;border-radius:50%;transition:border-color .2s}
+.pair.on{border-color:var(--red)}
+.lab{position:absolute;left:50%;top:-.9em;transform:translateX(-50%);color:var(--red);font-size:.62em;line-height:1;opacity:0;transition:opacity .25s}
+.lab.show{opacity:1}
+body.circling .s{cursor:pointer;border-radius:.15em;outline:.04em dashed var(--line);outline-offset:.02em}
+body.circling .s:hover{background:var(--paper)}
+.new{color:var(--red)}
+.ans{display:inline-block;min-width:1.6em;border-bottom:.06em solid var(--line);color:var(--blue)}
+.ans.empty{color:var(--line)}
+.prompt{font-size:19px;min-height:3em;margin:16px 0 6px;text-wrap:balance}
+.prompt.bad{color:var(--red)}.prompt.ok{color:var(--good)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.signs{display:flex;gap:14px;justify-content:center}
+.sbtn{width:min(42vw,150px);height:96px;border:0;border-radius:18px;background:var(--blue);color:var(--blueink);font-size:56px;font-weight:700;line-height:1}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:340px;margin:0 auto}
+.k{min-height:58px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-size:26px;font-weight:700}
+.k:active{background:var(--paper)}
+.k.chk{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:var(--blueink);font-size:22px}
+.fb{margin-top:14px}
+.fb .line{font-size:22px;font-weight:700}
+.fig{position:relative;height:96px;margin:8px 0 12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.next{border:0;border-radius:14px;background:var(--blue);color:var(--blueink);font-size:20px;font-weight:700;padding:12px 28px;min-height:50px}
+</style>
+<section id="game" class="hide">
+  <div class="bar">
+    <span class="stat" id="tmrBox"><small>Time</small><span id="tmr">4:00</span></span>
+    <span class="stat"><small>Score</small><span id="sc">0</span></span>
+    <span class="stat"><small>Streak</small><span id="stk">0</span></span>
+    <button class="quit" id="quitBtn">Finish</button>
+  </div>
+  <div class="card">
+    <div class="orig" id="orig"></div>
+    <div class="expr" id="expr"></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="signs hide" id="signs">
+      <button class="sbtn" data-s="+" aria-label="positive">+</button>
+      <button class="sbtn" data-s="-" aria-label="negative">−</button>
+    </div>
+    <div class="pad hide" id="pad"></div>
+    <div class="fb hide" id="fb"></div>
+  </div>
+</section>
+
+<style>
+.score{font-size:clamp(64px,16vw,120px);font-weight:700;line-height:1;margin:6px 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 24px}
+.nb{color:var(--red);font-weight:700}
+.rev{list-style:none;padding:0;margin:0 0 24px;border-top:2px solid var(--line)}
+.rev li{padding:12px 0;border-bottom:1px solid var(--line);font-size:22px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.rev .pair{font-size:1em}
+.rev .you{font-size:15px;color:var(--mute)}
+.rev .lab{top:-.85em}
+.rev li>span:first-child{padding-top:.5em}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{flex:1 1 200px}
+.alt{display:block;width:100%;border:2px solid var(--line);background:var(--bg);border-radius:16px;font-size:20px;font-weight:700;padding:14px;min-height:56px}
+</style>
+<section id="end" class="hide">
+  <h1 id="endTitle">Time's up!</h1>
+  <div class="score" id="endScore">0</div>
+  <p class="sub" id="endSub"></p>
+  <div class="facts" id="facts"></div>
+  <h2 id="revH" style="font-size:20px;margin:0 0 6px">Look again at these</h2>
+  <ul class="rev" id="rev"></ul>
+  <div class="btns"><button class="go" id="againBtn">Play again</button><button class="alt" id="menuBtn">Change mode</button></div>
+</section>
+
+</div>
+<script>
+{
+const M='−', $=id=>document.getElementById(id);
+const sg=s=>s==='+'?'+':M, fmt=n=>n<0?M+Math.abs(n):String(n);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const S={mode:'guided',time:240,end:0,timer:null,score:0,done:0,streak:0,signQ:0,signOk:0,mist:[],q:null,step:'',input:'',last:''};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function gen(){let q,k;do{
+  const a=(Math.random()<.65?-1:1)*ri(1,12),op=Math.random()<.5?'+':'-',br=Math.random()<.6,inner=Math.random()<.5?'+':'-',b=ri(1,10);
+  const eff=br?(op===inner?'+':'-'):op;q={a,op,br,inner,b,eff,ans:a+(eff==='+'?b:-b),signWrong:false};k=[a,op,br,inner,b].join();
+}while(k===S.last);S.last=k;return q}
+
+function exprHTML(q,o={}){
+  const lead=q.a<0?`<span class="s" data-k="lead">${M}</span>${-q.a}`:q.a;
+  if(!q.br)return `${lead} ${sg(q.op)} ${q.b}`;
+  return `${lead} <span class="pair${o.circ?' on':''}" data-k="pair"><span class="lab${o.lab?' show':''}">${sg(q.eff)}</span><span class="s">${sg(q.op)}</span> (<span class="s">${sg(q.inner)}</span></span>${q.b})`;
+}
+const simple=(q,red)=>`${fmt(q.a)} <span class="${red?'new':''}">${sg(q.eff)}</span> ${q.b}`;
+const ansHTML=()=>S.input?`<span class="ans">${S.input.replace('-',M)}</span>`:`<span class="ans empty">?</span>`;
+
+function show(id){['start','game','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
+function prompt(t,cls=''){const p=$('prompt');p.textContent=t;p.className='prompt '+cls}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function setStep(step){S.step=step;document.body.classList.toggle('circling',step==='circle');
+  $('signs').classList.toggle('hide',step!=='sign');$('pad').classList.toggle('hide',step!=='answer');$('fb').classList.toggle('hide',step!=='review')}
+
+/* ---------- start screen ---------- */
+const defT={guided:240,test:180};
+function bests(){const g=store.get('nns-best')||{};const t=[];
+  for(const m of ['guided','test'])for(const s of [120,180,240,300]){const v=g[m+s];if(v!=null)t.push(`${m==='guided'?'Circle & convert':'Test mode'} ${s/60} min: ${v}`)}
+  $('bests').textContent=t.length?'Your best on this device — '+t.join(' · '):''}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{
+  S.mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const pr=S.mode==='print';$('times').classList.toggle('hide',S.mode==='practice'||pr);$('printBox').classList.toggle('hide',!pr);$('goBtn').classList.toggle('hide',pr);
+  if(defT[S.mode])pickT(defT[S.mode])}));
+/* ---------- printable PDF ---------- */
+const P={same:false,mins:3};
+function buildPDF(jsPDF,o,gen){
+  const D='–',fm=n=>n<0?D+Math.abs(n):String(n),sgn=s=>s==='+'?'+':D;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const N=45,rows=15,top=34,bot=200,rowH=(bot-top)/rows;
+  function test(){const seen=new Set(),out=[];while(out.length<N){const q=gen(),k=[q.a,q.op,q.br,q.inner,q.b].join();if(!seen.has(k)){seen.add(k);out.push(q)}}return out}
+  function half(ox,qs,ans){
+    const L=ox+10,R=ox+138.5,W=R-L,cx=(L+R)/2;
+    doc.setTextColor(0);doc.setDrawColor(0);
+    doc.setFont('helvetica','bold');let fs=16;const title=`${o.mins}-Minute Negative Numbers Test${ans?' — ANSWERS':''}`;
+    doc.setFontSize(fs);while(doc.getTextWidth(title)>W&&fs>10){fs-=.5;doc.setFontSize(fs)}
+    doc.text(title,cx,18,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`Time: ${o.mins} minutes`,cx,24.5,{align:'center'});
+    doc.setFontSize(8);doc.text('Name: ________________________________',L,31.5);doc.text(`Score: _____ / ${N}`,R,31.5,{align:'right'});
+    doc.setLineWidth(.5);doc.rect(L,top,W,bot-top);doc.setLineWidth(.2);
+    for(let c=1;c<3;c++)doc.line(L+W*c/3,top,L+W*c/3,bot);
+    doc.setFontSize(11.5);
+    qs.forEach((q,i)=>{const c=Math.floor(i/rows),r=i%rows,x0=L+W*c/3+3,y=top+rowH*r+rowH*.5+3;
+      let x=x0;const put=(t,red)=>{doc.setTextColor(red?214:0,red?40:0,red?40:0);doc.text(t,x,y);const s=x;x+=doc.getTextWidth(t);return s};
+      put(fm(q.a)+' ');
+      if(q.br){if(ans)x+=1.4;const s=put(sgn(q.op));put(' (');put(sgn(q.inner));const e=x;if(ans)x+=1.2;put(q.b+') =');
+        if(ans){doc.setDrawColor(214,40,40);doc.setLineWidth(.3);doc.ellipse((s+e)/2,y-1.45,(e-s)/2+.9,2.6,'S');
+          doc.setFontSize(9);doc.setTextColor(214,40,40);doc.text(sgn(q.eff),(s+e)/2,y-5.4,{align:'center'});doc.setFontSize(11.5)}}
+      else put(`${sgn(q.op)} ${q.b} =`);
+      if(ans)put(' '+fm(q.ans),true);
+    });
+    doc.setTextColor(0);doc.setDrawColor(0);
+  }
+  function page(pair,ans){half(0,pair[0],ans);half(148.5,pair[1],ans);
+    doc.setLineWidth(.3);doc.setLineDashPattern([2,2],0);doc.line(148.5,6,148.5,204);doc.setLineDashPattern([],0);
+    doc.setFontSize(7);doc.setTextColor(130);doc.text('cut here',150,8);doc.setTextColor(0)}
+  const sheets=[];for(let i=0;i<o.sheets;i++){const A=test();sheets.push([A,o.same?A:test()])}
+  sheets.forEach((p,i)=>{if(i)doc.addPage();page(p,false)});
+  if(o.answers)sheets.forEach(p=>{doc.addPage();page(p,true)});
+  return doc;
+}
+
+document.querySelectorAll('[data-same]').forEach(b=>b.addEventListener('click',()=>{P.same=b.dataset.same==='1';document.querySelectorAll('[data-same]').forEach(x=>x.setAttribute('aria-pressed',x===b));pnote()}));
+document.querySelectorAll('[data-mins]').forEach(b=>b.addEventListener('click',()=>{P.mins=+b.dataset.mins;document.querySelectorAll('[data-mins]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+function pnote(){const n=+$('sheets').value;$('pnote').textContent=`= ${2*n} test${2*n>1?'s':''} to cut out`+(P.same?` (${n} different)`:'')}
+$('sheets').addEventListener('change',pnote);pnote();
+let dl=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+function loadLib(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+$('pdfBtn').addEventListener('click',async()=>{const st=$('pstat');st.textContent='Making your PDF…';st.style.color='';
+  try{await loadLib();const n=+$('sheets').value;
+    const doc=buildPDF(window.jspdf.jsPDF,{mins:P.mins,sheets:n,same:P.same,answers:$('ansCk').checked},gen);
+    const blob=doc.output('blob'),name=`Negative Numbers Test ${P.mins} min.pdf`;
+    if(dl){await dl.save({filename:name,data:blob});st.textContent='PDF saved — print it landscape and cut along the dashed line.'}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+      st.textContent='PDF downloaded — print it landscape and cut along the dashed line.'}}
+  catch(e){st.style.color='var(--red)';st.textContent=e&&e.code==='declined'?'Download cancelled.':'Sorry, the PDF could not be saved here. Try opening the page in a browser on a computer.'}});
+function pickT(t){S.time=t;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.t===t))}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>pickT(+c.dataset.t)));
+
+/* ---------- game ---------- */
+$('pad').innerHTML=['7','8','9','4','5','6','1','2','3','-','0','<'].map(k=>`<button class="k" data-k="${k}" aria-label="${k==='<'?'delete':k==='-'?'minus':k}">${k==='<'?'⌫':k==='-'?M:k}</button>`).join('')+'<button class="k chk" data-k="=">Check</button>';
+
+function begin(){Object.assign(S,{score:0,done:0,streak:0,signQ:0,signOk:0,mist:[]});
+  $('sc').textContent=0;$('stk').textContent=0;clearInterval(S.timer);
+  const timed=S.mode!=='practice';$('tmrBox').classList.toggle('hide',!timed);
+  if(timed){S.end=Date.now()+S.time*1000;tick();S.timer=setInterval(tick,250)}
+  show('game');next()}
+function tick(){const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+  $('tmr').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('tmr').classList.toggle('low',left<=15);
+  if(left<=0)finish()}
+
+function next(){const q=S.q=gen();S.input='';$('orig').innerHTML='';
+  if(S.mode==='test'){drawBig(exprHTML(q));prompt('Type the answer.');setStep('answer');return}
+  if(q.br){S.signQ++;drawBig(exprHTML(q));prompt('Tap the two signs that are next to each other.');setStep('circle')}
+  else{drawBig(exprHTML(q));prompt('Only one sign here — nothing to circle. Work it out!');setStep('answer')}}
+function drawBig(h){S.big=h;$('expr').innerHTML=h+' = '+ansHTML()}
+
+$('expr').addEventListener('click',e=>{if(S.step!=='circle')return;const t=e.target.closest('[data-k]');if(!t)return;
+  if(t.dataset.k==='lead'){prompt(`That minus belongs to the number ${fmt(S.q.a)}. Find two signs side by side.`,'bad');shake($('expr'));return}
+  drawBig(exprHTML(S.q,{circ:true}));prompt('Same or different? What sign do they make?');setStep('sign')});
+
+function pickSign(s){if(S.step!=='sign')return;const q=S.q;
+  if(s!==q.eff){q.signWrong=true;prompt(`Not quite. ${sg(q.op)} and ${sg(q.inner)} are ${q.op===q.inner?'the same':'different'} → ${q.op===q.inner?'+':M}. Try again.`,'bad');shake($('signs'));return}
+  if(!q.signWrong)S.signOk++;
+  drawBig(exprHTML(q,{circ:true,lab:true}));prompt(`Yes! ${q.op===q.inner?'Same':'Different'} signs make ${sg(q.eff)}.`,'ok');S.step='wait';
+  setTimeout(()=>{if(S.q!==q)return;$('orig').innerHTML=exprHTML(q,{circ:true,lab:true});drawBig(simple(q,true));prompt('Now work it out.');setStep('answer')},700)}
+$('signs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)pickSign(b.dataset.s)});
+
+function key(k){if(S.step!=='answer')return;
+  if(k==='<')S.input=S.input.slice(0,-1);
+  else if(k==='-')S.input=S.input.startsWith('-')?S.input.slice(1):'-'+S.input;
+  else if(k==='=')return check();
+  else if(/\d/.test(k)&&S.input.replace('-','').length<3)S.input+=k;
+  drawBig(S.big)}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+
+function check(){if(!S.input||S.input==='-'){shake($('expr'));return}
+  const q=S.q,v=parseInt(S.input,10);S.done++;
+  if(v===q.ans){S.score++;S.streak++;$('sc').textContent=S.score;$('stk').textContent=S.streak;
+    prompt(S.streak>=5&&S.streak%5===0?`Correct! ${S.streak} in a row!`:'Correct!','ok');S.step='wait';setTimeout(()=>{if(S.q===q)next()},450);return}
+  S.streak=0;$('stk').textContent=0;S.mist.push({q,you:v});
+  if(S.mode==='test'){prompt(`Not quite — it's ${fmt(q.ans)}.`,'bad');S.step='wait';setTimeout(()=>{if(S.q===q)next()},1300);return}
+  prompt(`Not quite — you wrote ${fmt(v)}.`,'bad');
+  $('fb').innerHTML=`<div class="line">${simple(q,true)} = <span class="new">${fmt(q.ans)}</span></div>
+    <div class="fig" id="nl"></div><button class="next" id="nxt">Next (Enter)</button>`;
+  setStep('review');numberLine($('nl'),q);$('nxt').onclick=next;$('nxt').focus({preventScroll:true})}
+
+function numberLine(box,q){const lo=Math.min(q.a,q.ans,0)-1,hi=Math.max(q.a,q.ans,0)+1,W=box.clientWidth||320,H=96,p=14,
+  x=v=>p+(v-lo)*(W-2*p)/(hi-lo),y=68,span=hi-lo,red=getComputedStyle(document.body).getPropertyValue('--red'),ink=getComputedStyle(document.body).getPropertyValue('--ink'),mute=getComputedStyle(document.body).getPropertyValue('--mute');
+  let s=`<svg viewBox="0 0 ${W} ${H}" aria-label="number line from ${q.a} to ${q.ans}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${red}"/></marker></defs>`;
+  s+=`<line x1="${p-6}" y1="${y}" x2="${W-p+6}" y2="${y}" stroke="${ink}" stroke-width="2"/>`;
+  for(let v=lo;v<=hi;v++){const big=v===0||v%5===0;s+=`<line x1="${x(v)}" y1="${y-(big?7:4)}" x2="${x(v)}" y2="${y+(big?7:4)}" stroke="${ink}" stroke-width="${v===0?2.5:1.2}"/>`;
+    const lab=v===q.a||v===q.ans||(span<=16?true:(v%5===0&&Math.abs(v-q.a)>1&&Math.abs(v-q.ans)>1));
+    if(lab)s+=`<text x="${x(v)}" y="${y+24}" text-anchor="middle" font-size="${v===q.a||v===q.ans?15:12}" font-weight="${v===q.a||v===q.ans?700:400}" fill="${v===q.ans?red:v===q.a?ink:mute}">${fmt(v)}</text>`}
+  const xa=x(q.a),xb=x(q.ans),top=y-50;
+  s+=`<path d="M${xa} ${y-4} Q${(xa+xb)/2} ${top} ${xb} ${y-4}" fill="none" stroke="${red}" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  s+=`<text x="${(xa+xb)/2}" y="${top+16}" text-anchor="middle" font-size="14" font-weight="700" fill="${red}">${sg(q.eff)}${q.b}</text>`;
+  s+=`<circle cx="${xa}" cy="${y}" r="5" fill="${ink}"/><circle cx="${xb}" cy="${y}" r="5" fill="${red}"/></svg>`;box.innerHTML=s}
+
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hide'))return;
+  if(S.step==='sign'){if(e.key==='+'||e.key==='=')pickSign('+');else if(e.key==='-')pickSign('-');return}
+  if(S.step==='review'&&e.key==='Enter'){e.preventDefault();next();return}
+  if(S.step!=='answer')return;
+  if(/^\d$/.test(e.key))key(e.key);else if(e.key==='-')key('-');else if(e.key==='Backspace')key('<');
+  else if(e.key==='Enter'){e.preventDefault();key('=')}});
+
+/* ---------- end ---------- */
+function finish(){clearInterval(S.timer);S.step='done';document.body.classList.remove('circling');
+  const timed=S.mode!=='practice';let isBest=false,best=null;
+  if(timed){const g=store.get('nns-best')||{},k=S.mode+S.time;best=g[k];if(best==null||S.score>best){isBest=S.score>0;g[k]=S.score;store.set('nns-best',g)}best=g[k]}
+  $('endTitle').textContent=timed?"Time's up!":'Practice finished';$('endScore').textContent=S.score;
+  $('endSub').textContent=`correct out of ${S.done} answered`+(timed?` in ${S.time/60} minutes`:'');
+  const f=[];if(S.done)f.push(`<span class="stat"><small>Accuracy</small>${Math.round(100*S.score/S.done)}%</span>`);
+  if(S.mode!=='test'&&S.signQ)f.push(`<span class="stat"><small>Signs right first time</small>${S.signOk} / ${S.signQ}</span>`);
+  if(timed)f.push(isBest?`<span class="stat nb">New personal best!</span>`:`<span class="stat"><small>Best</small>${best}</span>`);
+  $('facts').innerHTML=f.join('');
+  $('revH').classList.toggle('hide',!S.mist.length);
+  $('rev').innerHTML=S.mist.map(({q,you})=>`<li><span>${exprHTML(q,{circ:q.br,lab:q.br})}</span><span>→ ${simple(q,true)} = <b class="new">${fmt(q.ans)}</b></span><span class="you">you wrote ${fmt(you)}</span></li>`).join('');
+  show('end')}
+
+$('goBtn').onclick=begin;$('againBtn').onclick=begin;$('quitBtn').onclick=finish;
+$('menuBtn').onclick=()=>{bests();show('start')};
+bests();
+}
+</script>
+</body>
+</html>
